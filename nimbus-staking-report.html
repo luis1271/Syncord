@@ -12,16 +12,17 @@
   header{background:#121a2b;color:#fff;padding:18px 28px}
   header h1{margin:0;font-size:19px}
   header p{margin:4px 0 0;color:#b8c0d4;font-size:13px}
-  main{max-width:1200px;margin:0 auto;padding:20px}
+  main{max-width:1240px;margin:0 auto;padding:20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
   h2{font-size:15px;margin:0 0 10px}
+  h3{font-size:14px;margin:18px 0 8px}
   .muted{color:var(--muted)}
-  textarea{width:100%;min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
+  textarea{width:100%;min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
   button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
   button.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
   button:disabled{opacity:.5;cursor:default}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
   .tabs button{background:#eef2fb;color:var(--acc)}
   .tabs button.on{background:var(--acc);color:#fff}
   table{border-collapse:collapse;width:100%;font-size:12.5px}
@@ -29,108 +30,148 @@
   th{background:#f2f4f7;position:sticky;top:0}
   td.n{text-align:right;font-variant-numeric:tabular-nums}
   .scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
-  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}
   .bar div{height:100%;width:0;background:var(--acc);transition:width .2s}
   .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;background:#eef2fb;color:var(--acc)}
+  .pill.w{background:#fff4e5;color:var(--warn)}
   .warn{color:var(--warn)} .bad{color:var(--bad)} .ok{color:var(--ok)}
-  pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:11.5px;max-height:260px}
   .stats{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
   .stat{background:#f2f4f7;border-radius:8px;padding:8px 14px}
   .stat b{display:block;font-size:17px}
-  ol li{margin-bottom:6px}
+  .box{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+  table.kv{width:auto;min-width:420px;margin:6px 0}
+  table.kv td{border-bottom:1px solid var(--line);padding:6px 12px 6px 0}
+  table.kv td.n{padding-left:24px}
+  .wcard{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px;background:#fff}
+  .wh{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:600;margin-bottom:4px}
+  input[type=text]{border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:320px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Nimbus – Reporte de Staking y LP Staking</h1>
-  <p>Lee directamente de BNB Smart Chain cuánto tiene cada wallet depositado en los contratos de staking y LP de Nimbus.</p>
+  <h1>Nimbus – Reporte de Staking, LP Staking y AP 4.0</h1>
+  <p>Lee directamente de BNB Smart Chain cuánto NIMB, GNIMB y LP tiene cada wallet en los 19 contratos de Nimbus.</p>
 </header>
 <main>
 
 <div class="card">
   <div class="tabs">
-    <button id="tabA" class="on" onclick="tab('A')">1 · Revisar wallets</button>
-    <button id="tabB" onclick="tab('B')">2 · Lista completa desde Dune</button>
+    <button id="tabA" class="on" onclick="tab('A')">Reporte completo</button>
+    <button id="tabB" onclick="tab('B')">Revisar wallets (soporte)</button>
+    <button id="tabD" onclick="tab('D')">Historial completo (depósitos y retiros)</button>
     <button id="tabC" onclick="tab('C')">Contratos incluidos</button>
   </div>
 
   <div id="pA">
-    <h2>Pega wallets o sube un archivo</h2>
-    <p class="muted">
-      • Si pegas <b>solo wallets</b> (una por línea), se revisan en <b>los 19 contratos</b>. Ideal para casos de soporte.<br>
-      • Si subes el <b>CSV/Excel exportado de Dune</b> (pestaña 2), se revisa cada wallet solo en el contrato donde hizo stake.
-    </p>
-    <textarea id="input" placeholder="0x1234...abcd&#10;0x5678...ef01"></textarea>
-    <div class="row" style="margin-top:10px">
-      <input type="file" id="file" accept=".csv,.xlsx,.xls,.txt">
-      <label><input type="checkbox" id="hideZero" checked> Ocultar saldos en cero</label>
-      <button id="run" onclick="run()">Generar reporte</button>
-      <button id="stop" class="sec" onclick="stopNow=true" disabled>Detener</button>
+    <h2>Reporte completo de todas las wallets</h2>
+    <p class="muted">Revisa en los 19 contratos a <b>todos los usuarios registrados</b> en el programa de referidos de Nimbus (se leen desde el contrato Initial 4.0). Tarda entre 5 y 10 minutos. Deja esta pestaña abierta mientras trabaja.</p>
+    <div class="box">
+      <b>Opcional (recomendado):</b> sube el Excel <i>Nimbus_staking_LP_..._v2.xlsx</i> para incluir también las wallets que no están registradas en el programa de referidos (las que salieron del historial de BscScan).<br>
+      <input type="file" id="fileFull" accept=".csv,.xlsx,.xls,.txt" style="margin-top:8px"> <span id="fileFullInfo" class="muted"></span>
     </div>
-    <div class="bar"><div id="prog"></div></div>
-    <div id="status" class="muted" style="margin-top:6px"></div>
+    <div class="row">
+      <button id="runFull" onclick="runFull()">Generar reporte completo</button>
+      <button id="stopFull" class="sec" onclick="stopNow=true" disabled>Detener</button>
+    </div>
+    <div class="bar"><div id="progA"></div></div>
+    <div id="statusA" class="muted" style="margin-top:6px"></div>
   </div>
 
   <div id="pB" style="display:none">
-    <h2>Cómo obtener TODAS las wallets que hicieron stake</h2>
-    <ol>
-      <li>Entra a <a href="https://dune.com" target="_blank">dune.com</a> y crea una cuenta gratis (o inicia sesión).</li>
-      <li>Haz clic en <b>Create → New query</b>.</li>
-      <li>Copia la consulta de abajo con el botón, pégala y presiona <b>Run</b>. Tarda 1–3 minutos.</li>
-      <li>Cuando salga el resultado, descárgalo como <b>CSV</b> (botón de descarga/exportar debajo de la tabla).</li>
-      <li>Vuelve a la pestaña 1, sube ese CSV y presiona <b>Generar reporte</b>.</li>
-    </ol>
-    <p class="muted">La consulta lista cada combinación wallet + contrato con lo que depositó y retiró según el historial. La herramienta luego confirma el saldo actual leyendo el contrato.</p>
-    <button onclick="copySQL(this)">Copiar consulta</button>
-    <pre id="sql"></pre>
+    <h2>Revisar una o varias wallets</h2>
+    <p class="muted">Pega las wallets (una por línea) y se revisan en los 19 contratos. Útil para casos de soporte.<br>
+      También puedes subir el Excel del reporte (hoja Detalle) y cada wallet se revisa solo en el contrato donde tiene stake.</p>
+    <textarea id="input" placeholder="0x1234...abcd&#10;0x5678...ef01"></textarea>
+    <div class="row" style="margin-top:10px">
+      <input type="file" id="file" accept=".csv,.xlsx,.xls,.txt">
+      <button id="run" onclick="runWallets()">Revisar</button>
+    </div>
+    <div class="bar"><div id="progB"></div></div>
+    <div id="statusB" class="muted" style="margin-top:6px"></div>
+  </div>
+
+  <div id="pD" style="display:none">
+    <h2>Historial completo por wallet: AP 4.0 y Black platform</h2>
+    <p class="muted">Lee todo el historial de los 14 contratos de staking (11 de Black platform y 3 de AP 4.0) y del contrato Initial 4.0. En AP 4.0: cuánto pagó cada wallet (BNB, BUSD, USDT), los NIMB comprados, los restakes y los retiros. En Black platform: los NIMB y GNIMB depositados y retirados. Tarda entre 10 y 20 minutos.</p>
+    <div class="box">Opcional: si tienes una clave gratuita de <a href="https://nodereal.io" target="_blank">NodeReal</a>, pégala aquí para que sea más rápido (sin clave se usa la pública, que tiene límite de uso).<br>
+      <input type="text" id="nrKey" placeholder="Clave de NodeReal (opcional)" style="margin-top:8px"></div>
+    <div class="row"><button id="runHist" onclick="histRun()">Generar historial</button><button class="sec" onclick="stopNow=true">Detener</button>
+      <span class="muted" style="margin-left:12px">o</span> <label class="sec" style="border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:8px 14px;cursor:pointer">Cargar datos guardados<input type="file" accept=".json" style="display:none" onchange="histLoad(this.files[0])"></label></div>
+    <p class="muted" style="margin:6px 0 0">Los contratos están congelados: después de generar el historial una vez, usa <b>Guardar datos</b> y la próxima vez solo cárgalos (tarda 2–3 minutos en vez de 20).</p>
+    <div class="bar"><div id="progD"></div></div>
+    <div id="statusD" class="muted" style="margin-top:6px"></div>
+    <div id="histResults" style="display:none;margin-top:14px">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Resultado</h3><div class="row"><button class="sec" onclick="histSave()">Guardar datos</button><button onclick="histExport()">Descargar Excel (todas las wallets)</button></div></div>
+      <div id="histStats"></div>
+      <input type="text" id="histSearch" placeholder="Buscar wallet (0x…)" oninput="histRender()" style="margin-bottom:8px">
+      <div id="histTable" style="max-height:600px;overflow:auto"></div>
+      <p class="muted">Saldo = lo que registra hoy el contrato. Depositado − retirado debería dar ese saldo; si no, la wallet sale marcada como <span class="pill w">Revisar</span>.</p>
+    </div>
   </div>
 
   <div id="pC" style="display:none">
     <h2>Contratos que revisa esta herramienta</h2>
     <div class="scroll"><table id="ctable"></table></div>
-    <p class="muted" style="margin-top:10px">Las direcciones de contratos NFT (Smart Staker, SmartLP, TakeIt) se marcan en el reporte como <span class="pill">Contrato NFT</span>: lo que aparece a su nombre pertenece a los dueños de los NFT, así que no debe sumarse como si fuera de un usuario.</p>
+    <p class="muted" style="margin-top:10px">Los contratos NFT (Smart Staker, SmartLP, TakeIt) no se suman como usuarios: lo que aparece a su nombre pertenece a los dueños de los NFT y se asigna en la fase NFT.</p>
   </div>
 </div>
 
 <div class="card" id="results" style="display:none">
   <div class="row" style="justify-content:space-between">
-    <h2 style="margin:0">Resultado</h2>
+    <h2 style="margin:0" id="resTitle">Resultado</h2>
     <button onclick="exportXlsx()">Descargar Excel</button>
   </div>
-  <div class="stats" id="stats"></div>
-  <div class="scroll"><table id="rtable"></table></div>
-  <p class="muted" style="margin-top:10px">
-    <b>Monto</b> = saldo depositado hoy según el contrato (balanceOf).<br>
-    <b>Equivalente</b> = el mismo depósito expresado en el token de rewards, según el precio que el contrato registró al momento del stake (balanceOfRewardEquivalent). En LP es la referencia útil, porque varios pools de liquidez ya fueron vaciados y su valor actual no refleja lo que el usuario depositó.
+  <div id="stats"></div>
+  <div class="row" style="margin:12px 0 8px">
+    <input type="text" id="search" placeholder="Buscar wallet (0x…)" oninput="renderTables()">
+    <span class="muted" id="showing"></span>
+  </div>
+  <div id="rtable" style="max-height:600px;overflow:auto"></div>
+  <div id="covWrap" style="display:none">
+    <h3>Cobertura por contrato</h3>
+    <p class="muted" style="margin-top:0">Compara el total que registra cada contrato con la suma de las wallets encontradas.</p>
+    <div class="scroll"><table id="covtable"></table></div>
+  </div>
+  <p class="muted" style="margin-top:12px">
+    Montos = saldo depositado hoy en cada contrato (ya descuenta los retiros). Los totales incluyen solo wallets personales; los stakers que son contratos se marcan con <span class="pill w">Contrato</span>.
   </p>
 </div>
 
 </main>
 <script>
-const RPCS=['https://bsc-dataseed.bnbchain.org','https://bsc-dataseed1.binance.org','https://bsc-dataseed2.binance.org','https://bsc-dataseed1.defibit.io','https://bsc-dataseed1.ninicoin.io'];
+// ---------- Configuración ----------
+const RPCS=['https://bsc-dataseed.bnbchain.org','https://bsc-dataseed1.binance.org','https://bsc-dataseed2.binance.org','https://bsc-dataseed3.binance.org','https://bsc-dataseed4.binance.org','https://bsc-dataseed1.defibit.io','https://bsc-dataseed1.ninicoin.io'];
+const MULTICALL='0xcA11bde05977b3631167028862bE2a173976CA11';
+const INITIAL_AP4='0x22777f4A79C2a39c47D71e4558f2245CA3afE1ED';
+const FIRST_USER_ID=1000000001;
+// [dirección, nombre, tipo, token depositado, moneda de rewards/equivalente, plataforma]
 const CONTRACTS=[
- // Staking simple
- ['0x5d96707c70447411F91313836f6526fFA3B1f9dd','NIMB_SOFT_APR5','Staking','Black platform'],
- ['0x9550Bc7682F66A7D0217b3D7a7234B825110E6a3','NIMB_T60_APR15','Staking','Black platform'],
- ['0x059636d39C8ac8A86493036bc649a64738FB73ED','NIMB_T180_APR20','Staking','Black platform'],
- ['0xD52Bb0fFEdf6a0F7419E55aE754aACf60F0701Ab','NIMB_T365_APR10 (rewards USDT)','Staking','Black platform'],
- ['0x3aA2B9de4ce397d93E11699C3f07B769b210bBD5','GNIMB_SOFT_APR5','Staking','Black platform'],
- ['0xdEF57A7722D4411726ff40700Eb7b6876BEE7ECB','GNIMB_T90_APR7','Staking','Black platform'],
- ['0x706065716569f20971F9CF8c66D092824c284584','GNIMB_T180_APR9 (old)','Staking','Black platform'],
- ['0xc72afd2CAF38cb8D550E93f2D5D527601707f0AA','GNIMB_T180_APR9','Staking','Black platform'],
- ['0x5f4651a50e22ffd7de7634837bdcc71c66d9bf40','GNIMB_T365_APR4 (rewards USDT)','Staking','Black platform'],
- ['0xCBF703EC5084a79944D3802f81E7907323d7e91A','GNIMB_APR60 (Smart Staker)','Staking','Black platform'],
- ['0x16163004a593Fba27cd9AdA24b1Ce015600f80e7','NIMB_APR60 (Smart Staker)','Staking','Black platform'],
- ['0xE6E05F9be11697c8EE204e7E1c44f4BBB9ddAEF4','NIMB_T90_APR40_BUSD (AP 4.0)','Staking','White platform - AP 4.0'],
- ['0x89dcb72D013d7DEF788f8994448327deE9bd3180','NIMB_T365_APR30_BUSD (AP 4.0)','Staking','White platform - AP 4.0'],
- ['0xd72DbaECd95892694Fd1e62a9C3023D9A692Ef12','NIMB_T180_APR20_BUSD (AP 4.0)','Staking','White platform - AP 4.0'],
- // LP staking
- ['0x178Fc97232E865189a36a683af21072A772EC9F7','LP_BNB_GNIMB','LP staking','Black platform'],
- ['0x48659FBa1C423a00FE373318aAcF9384b6a1155C','LP_BNB_NIMB','LP staking','Black platform'],
- ['0xd6b45CaC114d01297a5A16c138Bfd2eed6F4Cb4A','LP_GNIMB_NIMB','LP staking','Black platform'],
- ['0x0feb2197BA04FE12691b5cEc9cFa1A3fCfC7F422','LP_USDT_NIMB','LP staking','Black platform'],
- ['0xaBB9E4fFFd5fFd7742cC25755263F84238990a85','LP_USDT_GNIMB','LP staking','Black platform'],
-].map(([a,n,t,p])=>({addr:a.toLowerCase(),name:n,type:t,platform:p}));
+ ['0x5d96707c70447411F91313836f6526fFA3B1f9dd','NIMB_SOFT_APR5','Staking','NIMB','NIMB','Black platform'],
+ ['0x9550Bc7682F66A7D0217b3D7a7234B825110E6a3','NIMB_T60_APR15','Staking','NIMB','NIMB','Black platform'],
+ ['0x059636d39C8ac8A86493036bc649a64738FB73ED','NIMB_T180_APR20','Staking','NIMB','NIMB','Black platform'],
+ ['0xD52Bb0fFEdf6a0F7419E55aE754aACf60F0701Ab','NIMB_T365_APR10 (rewards USDT)','Staking','NIMB','USDT','Black platform'],
+ ['0x3aA2B9de4ce397d93E11699C3f07B769b210bBD5','GNIMB_SOFT_APR5','Staking','GNIMB','NIMB','Black platform'],
+ ['0xdEF57A7722D4411726ff40700Eb7b6876BEE7ECB','GNIMB_T90_APR7','Staking','GNIMB','NIMB','Black platform'],
+ ['0x706065716569f20971F9CF8c66D092824c284584','GNIMB_T180_APR9 (old)','Staking','GNIMB','NIMB','Black platform'],
+ ['0xc72afd2CAF38cb8D550E93f2D5D527601707f0AA','GNIMB_T180_APR9','Staking','GNIMB','NIMB','Black platform'],
+ ['0x5f4651a50e22ffd7de7634837bdcc71c66d9bf40','GNIMB_T365_APR4 (rewards USDT)','Staking','GNIMB','USDT','Black platform'],
+ ['0xCBF703EC5084a79944D3802f81E7907323d7e91A','GNIMB_APR60 (Smart Staker)','Staking','GNIMB','NIMB','Black platform'],
+ ['0x16163004a593Fba27cd9AdA24b1Ce015600f80e7','NIMB_APR60 (Smart Staker)','Staking','NIMB','NIMB','Black platform'],
+ ['0xE6E05F9be11697c8EE204e7E1c44f4BBB9ddAEF4','NIMB_T90_APR40_BUSD (AP 4.0)','Staking AP 4.0','NIMB','BUSD','White platform - AP 4.0'],
+ ['0x89dcb72D013d7DEF788f8994448327deE9bd3180','NIMB_T365_APR30_BUSD (AP 4.0)','Staking AP 4.0','NIMB','BUSD','White platform - AP 4.0'],
+ ['0xd72DbaECd95892694Fd1e62a9C3023D9A692Ef12','NIMB_T180_APR20_BUSD (AP 4.0)','Staking AP 4.0','NIMB','BUSD','White platform - AP 4.0'],
+ ['0x178Fc97232E865189a36a683af21072A772EC9F7','LP_BNB_GNIMB','LP staking','LP GNIMB-BNB','NIMB','Black platform'],
+ ['0x48659FBa1C423a00FE373318aAcF9384b6a1155C','LP_BNB_NIMB','LP staking','LP BNB-NIMB','NIMB','Black platform'],
+ ['0xd6b45CaC114d01297a5A16c138Bfd2eed6F4Cb4A','LP_GNIMB_NIMB','LP staking','LP GNIMB-NIMB','NIMB','Black platform'],
+ ['0x0feb2197BA04FE12691b5cEc9cFa1A3fCfC7F422','LP_USDT_NIMB','LP staking','LP USDT-NIMB','USDT','Black platform'],
+ ['0xaBB9E4fFFd5fFd7742cC25755263F84238990a85','LP_USDT_GNIMB','LP staking','LP USDT-GNIMB','USDT','Black platform'],
+].map(([a,n,t,tok,rew,p])=>({addr:a.toLowerCase(),name:n,type:t,token:tok,rew,platform:p}));
+const NFT_NOTE={
+ 'NIMB_APR60 (Smart Staker)':'Todo lo depositaron los contratos NFT Smart Staker. Se asigna en la fase NFT.',
+ 'GNIMB_APR60 (Smart Staker)':'Todo lo depositaron los contratos NFT Smart Staker. Se asigna en la fase NFT.',
+ 'LP_BNB_GNIMB':'El resto lo depositaron los contratos NFT SmartLP. Se asigna en la fase NFT.',
+ 'LP_BNB_NIMB':'El resto lo depositaron los contratos NFT SmartLP. Se asigna en la fase NFT.',
+ 'GNIMB_T180_APR9 (old)':'Posiciones migradas a GNIMB_T180_APR9: el saldo del contrato viejo NO se suma en los totales para no contarlo dos veces.'};
 const NFT_CONTRACTS={
  '0x8b9097a85d6d566bf339b12cb423f86cd2651d90':'TakeIt NFT','0x3b34a1686a0331833ecbcd88fccc6c92aaba6ba9':'SmartLP (AP 4.0)',
  '0x4032e41eabe002f5e4b28d3b47a8e23660b09e6d':'SmartLP (BNB)','0x84b9e5ba5683639cb328d4c84ba8389ec66f9205':'SmartLP BUSD',
@@ -138,166 +179,458 @@ const NFT_CONTRACTS={
  '0x3634adc5b10e8798a3f3133c0e6f6029d0a82e4a':'StakingSetBusd (AP 4.0)','0x5779c7291cd9beaffadbb4c47a40c7e77613a137':'StakingMain (old)',
  '0xca6efdda01eb57a416586194ef457bf8f8da081e':'StakingMain (new)','0x8533f194800e0d96e34920ae086d45eb1db58c74':'HubRouting (old)',
  '0x3e3fb34bf04d237bb90356e14ed90ffa71f8e6da':'HubRouting (new)','0x562928062fe9052ddc01d698e222cb93a98584d0':'StakingSet',
- '0x55e9c48ac0a011358d2cea8b2fe64816f77b5942':'StakingSetBusd'};
-const SEL={balanceOf:'0x70a08231',rewEq:'0x673434b2',stakingToken:'0x72f702f3',stakingLPToken:'0xc41f7808',rewardsToken:'0xd1af0c7d',symbol:'0x95d89b41',token0:'0x0dfe1681',token1:'0xd21220a7'};
-const TOPIC_STAKED='0x9e71bc8eea02a63969f509818f2dafb9254532904319f9dbda79b67bd34a5f3d';
-const TOPIC_WITHDRAWN='0x7084f5476618d8e60b11ef0d7d3f06914655adb8793e28ff7f018d4c76d505d5';
+ '0x55e9c48ac0a011358d2cea8b2fe64816f77b5942':'StakingSetBusd','0x22777f4a79c2a39c47d71e4558f2245ca3afe1ed':'Initial 4.0'};
+// Posiciones AP 4.0 que requieren ajuste de conversión.
+// [contrato, fecha del stake (unix), monto depositado en wei]. Se identifican en cada wallet por contrato + fecha exacta del stake.
+const ADJ_LIST=[
+ ['AP4_T365',1728044778,'20004000000000000000000'],['AP4_T365',1702482184,'170121573000000000000'],['AP4_T365',1701875188,'156000000000000000000'],
+ ['AP4_T365',1701781833,'527013630000000000000000'],['AP4_T365',1701348393,'30830000000000000000'],['AP4_T365',1701348372,'17170000000000000000'],
+ ['AP4_T365',1701348357,'6300000000000000000'],['AP4_T365',1701348336,'29290000000000000000'],['AP4_T365',1700485360,'67660000000000000000'],
+ ['AP4_T365',1700485273,'194344000000000000000'],['AP4_T365',1700485246,'55535000000000000000'],['AP4_T365',1700485210,'332011000000000000000'],
+ ['AP4_T365',1700485186,'30282000000000000000'],['AP4_T365',1700485099,'10100000000000000000'],['AP4_T365',1700485042,'4800000000000000000'],
+ ['AP4_T365',1700485006,'5600000000000000000'],['AP4_T365',1699438973,'13220000000000000000'],['AP4_T365',1699438769,'102520000000000000000'],
+ ['AP4_T365',1699438721,'73480000000000000000'],['AP4_T365',1699020194,'32778300000000000000'],['AP4_T365',1699020146,'1700268973000000000000'],
+ ['AP4_T365',1699020113,'75238234880000000000'],['AP4_T365',1699020065,'19720617360000000000'],['AP4_T365',1699020008,'348282936200000000000'],
+ ['AP4_T365',1699019987,'54934725000000000000'],['AP4_T365',1699019960,'43713141000000000000'],['AP4_T365',1699019885,'160422286500000000000'],
+ ['AP4_T365',1699019861,'69371031000000000000'],
+ ['AP4_T180',1689362468,'16682546000000000000000000'],['AP4_T180',1689361994,'7219540000000000000000000'],
+];
+const AP4_KEY={'0xe6e05f9be11697c8ee204e7e1c44f4bbb9ddaef4':'AP4_T90','0x89dcb72d013d7def788f8994448327dee9bd3180':'AP4_T365','0xd72dbaecd95892694fd1e62a9c3023d9a692ef12':'AP4_T180'};
+const ADJ_SET=new Set(ADJ_LIST.map(a=>a[0]+':'+a[1]));
+// Posición acreditada 1:1 que debía convertirse a 3.333,33 : 1 (×0,0003).
+const ADJ_FIX=new Set(['AP4_T365:1701781833']);
+const adjCorr=(key,amt)=>ADJ_FIX.has(key)?amt*3n/10000n:amt;
+const SEL={stakeNonces:'0x86a9d8a8',stakeNonceInfos:'0xe81dadfa',balanceOf:'0x70a08231',rewEq:'0x673434b2',totalSupply:'0x18160ddd',referralProgram:'0xcdc42344',lastUserId:'0x348d4487',userAddressById:'0x4aed47cf'};
 const byAddr=Object.fromEntries(CONTRACTS.map(c=>[c.addr,c]));
-let rows=[],stopNow=false,rpcIdx=0;
+const LP_ORDER=CONTRACTS.filter(c=>c.type==='LP staking');
 
-document.getElementById('sql').textContent=
-`-- Nimbus: todas las wallets que hicieron stake en los contratos de staking y LP staking
-SELECT
-  contract_address AS contract,
-  bytearray_substring(topic1, 13, 20) AS wallet,
-  SUM(CASE WHEN topic0 = ${TOPIC_STAKED}
-           THEN CAST(bytearray_to_uint256(bytearray_substring(data, 1, 32)) AS DOUBLE) ELSE 0 END) / 1e18 AS total_staked,
-  SUM(CASE WHEN topic0 = ${TOPIC_WITHDRAWN}
-           THEN CAST(bytearray_to_uint256(bytearray_substring(data, 1, 32)) AS DOUBLE) ELSE 0 END) / 1e18 AS total_withdrawn
-FROM bnb.logs
-WHERE contract_address IN (
-  ${CONTRACTS.map(c=>c.addr).join(',\n  ')}
-)
-  AND topic0 IN (${TOPIC_STAKED}, ${TOPIC_WITHDRAWN})
-GROUP BY 1, 2
-ORDER BY 1, 3 DESC`;
+let positions=[],isContract={},coverage=null,stopNow=false,rpcIdx=0,mode='',fullExtraWallets=[];
 
-document.getElementById('ctable').innerHTML='<tr><th>Nombre</th><th>Tipo</th><th>Plataforma</th><th>Dirección</th></tr>'+
- CONTRACTS.map(c=>`<tr><td>${c.name}</td><td>${c.type}</td><td>${c.platform}</td><td><a href="https://bscscan.com/address/${c.addr}" target="_blank">${c.addr}</a></td></tr>`).join('');
+document.getElementById('ctable').innerHTML='<tr><th>Nombre</th><th>Tipo</th><th>Token</th><th>Equivalente en</th><th>Plataforma</th><th>Dirección</th></tr>'+
+ CONTRACTS.map(c=>`<tr><td>${c.name}</td><td>${c.type}</td><td>${c.token}</td><td>${c.rew}</td><td>${c.platform}</td><td><a href="https://bscscan.com/address/${c.addr}" target="_blank">${c.addr}</a></td></tr>`).join('');
 
-function tab(x){['A','B','C'].forEach(k=>{document.getElementById('p'+k).style.display=k===x?'':'none';document.getElementById('tab'+k).classList.toggle('on',k===x)})}
-function copySQL(b){navigator.clipboard.writeText(document.getElementById('sql').textContent).then(()=>{b.textContent='¡Copiada!';setTimeout(()=>b.textContent='Copiar consulta',1500)})}
+function tab(x){['A','B','C','D'].forEach(k=>{document.getElementById('p'+k).style.display=k===x?'':'none';document.getElementById('tab'+k).classList.toggle('on',k===x)})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pad=a=>a.toLowerCase().replace('0x','').padStart(64,'0');
+const h32=n=>BigInt(n).toString(16).padStart(64,'0');
 
-async function ethCall(to,data){
-  for(let attempt=0;attempt<8;attempt++){
-    const url=RPCS[(rpcIdx+attempt)%RPCS.length];
+// ---------- Blockchain ----------
+async function rpc(method,params){
+  for(let t=0;t<10;t++){
+    const url=RPCS[(rpcIdx+t)%RPCS.length];
     try{
-      const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to,data},'latest']})});
+      const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
       const j=await r.json();
       if(j.result!==undefined) return j.result;
-      if(j.error && /revert/i.test(j.error.message||'')) return '0x';
+      if(j.error&&/revert/i.test(j.error.message||'')) return '0x';
     }catch(e){}
-    rpcIdx=(rpcIdx+1)%RPCS.length; await sleep(400*(attempt+1));
+    rpcIdx=(rpcIdx+1)%RPCS.length; await sleep(300*(t+1));
   }
-  throw new Error('No se pudo leer el contrato '+to);
+  throw new Error('No se pudo conectar con la blockchain');
 }
-function toUnits(h,dec=18){ if(!h||h==='0x') return 0n; return BigInt(h.slice(0,66)); }
-function fmtUnits(v,dec=18){ const neg=v<0n; if(neg)v=-v; const base=10n**BigInt(dec); const i=v/base; let f=(v%base).toString().padStart(dec,'0').slice(0,6).replace(/0+$/,''); return Number((neg?'-':'')+i.toString()+(f?'.'+f:'')); }
-function decodeStr(h){ if(!h||h.length<130) return '?'; const len=parseInt(h.slice(66,130),16); let s=''; for(let i=0;i<len;i++) s+=String.fromCharCode(parseInt(h.slice(130+i*2,132+i*2),16)); return s; }
-const addrOf=h=>'0x'+h.slice(26,66);
-const symCache={};
-async function symbol(t){ if(!symCache[t]) symCache[t]=decodeStr(await ethCall(t,SEL.symbol)); return symCache[t]; }
+// Multicall3 tryAggregate(false, calls): cientos de lecturas en una sola consulta
+async function multicall(calls){
+  const n=calls.length; let offs='',body='',cur=n*32;
+  for(const c of calls){
+    offs+=h32(cur); const d=c.data.slice(2); const len=d.length/2; const padded=d.padEnd(Math.ceil(len/32)*64,'0');
+    const t=c.to.toLowerCase().slice(2).padStart(64,'0')+h32(64)+h32(len)+padded; body+=t; cur+=t.length/2;
+  }
+  const data='0xbce38bd7'+'0'.repeat(64)+h32(64)+h32(n)+offs+body;
+  const res=await rpc('eth_call',[{to:MULTICALL,data},'latest']);
+  const R=res.slice(2); const w=i=>R.slice(i*2,i*2+64);
+  const arrOff=parseInt(w(0),16), L=parseInt(w(arrOff),16), base=arrOff+32, out=[];
+  for(let i=0;i<L;i++){
+    const eo=base+parseInt(w(base+i*32),16); const ok=parseInt(w(eo),16)===1;
+    const bo=eo+parseInt(w(eo+32),16); const bl=parseInt(w(bo),16);
+    out.push(ok&&bl>=32?'0x'+R.slice((bo+32)*2,(bo+32)*2+bl*2):null);
+  }
+  if(out.length!==n) throw new Error('Respuesta incompleta');
+  return out;
+}
+async function multicallSafe(calls){
+  for(let t=0;t<4;t++){ try{ return await multicall(calls); }catch(e){ await sleep(800*(t+1)); } }
+  // si falla en bloque, dividir en dos
+  if(calls.length>1){ const h=Math.ceil(calls.length/2); return [...await multicallSafe(calls.slice(0,h)),...await multicallSafe(calls.slice(h))]; }
+  throw new Error('No se pudo leer de la blockchain');
+}
+const big=h=>(!h||h==='0x')?0n:BigInt(h.slice(0,66));
+function toNum(v){ const i=v/10n**18n; const f=(v%10n**18n).toString().padStart(18,'0').slice(0,6); return Number(i.toString()+'.'+f); }
 
-async function loadMeta(){
-  setStatus('Leyendo información de los contratos…');
-  for(const c of CONTRACTS){
-    if(c.meta) continue;
-    const rt=addrOf(await ethCall(c.addr,SEL.rewardsToken));
-    c.rewardSym=(await symbol(rt)).replace(/^NBU_/,'');
-    if(c.type==='LP staking'){
-      const lp=addrOf(await ethCall(c.addr,SEL.stakingLPToken));
-      const a=(await symbol(addrOf(await ethCall(lp,SEL.token0)))).replace(/^NBU_W?/,'');
-      const b=(await symbol(addrOf(await ethCall(lp,SEL.token1)))).replace(/^NBU_W?/,'');
-      c.token='LP '+a+'-'+b; c.lp=lp;
-    } else {
-      const st=addrOf(await ethCall(c.addr,SEL.stakingToken));
-      c.token=(await symbol(st)).replace(/^NBU_/,'');
+async function runPool(items,size,conc,fn,onProgress){
+  let i=0,done=0;
+  async function worker(){ while(i<items.length && !stopNow){ const chunk=items.slice(i,i+size); i+=size; await fn(chunk); done+=chunk.length; onProgress&&onProgress(done,items.length); } }
+  await Promise.all(Array.from({length:conc},worker));
+}
+
+// Revisa balanceOf + equivalente para pares [wallet, contrato]
+async function checkPairs(pairs,prog,label){
+  const found=[];
+  await runPool(pairs,400,5,async chunk=>{
+    const r=await multicallSafe(chunk.map(([w,c])=>({to:c,data:SEL.balanceOf+pad(w)})));
+    const pos=[]; r.forEach((x,j)=>{ const b=big(x); if(b>0n) pos.push([...chunk[j],b]); });
+    if(pos.length){
+      const e=await multicallSafe(pos.map(([w,c])=>({to:c,data:SEL.rewEq+pad(w)})));
+      pos.forEach((p,j)=>found.push({wallet:p[0],contract:p[1],bal:p[2],eq:big(e[j])}));
     }
-    c.meta=true;
-  }
+  },(d,t)=>prog(d,t,`${label}: ${d.toLocaleString('en-US')} de ${t.toLocaleString('en-US')} lecturas · ${found.length} posiciones con saldo`));
+  return found;
+}
+async function checkIsContract(wallets,prog){
+  const todo=wallets.filter(w=>!(w in isContract)); let i=0,done=0;
+  async function worker(){ while(i<todo.length && !stopNow){ const w=todo[i++]; try{ isContract[w]=(await rpc('eth_getCode',[w,'latest'])).length>2; }catch(e){ isContract[w]=false; } done++; if(done%25===0) prog(done,todo.length,`Verificando si los stakers son wallets o contratos: ${done} de ${todo.length}`); } }
+  await Promise.all(Array.from({length:8},worker));
+}
+// Ajuste de posiciones AP 4.0 (conversión de restakes)
+async function splitAdmin(prog){
+  const ap4=positions.filter(p=>AP4_KEY[p.contract]);
+  ap4.forEach(p=>{p.adj=0n;p.adjCorr=0n;p.adjList=[];});
+  if(!ap4.length) return;
+  const nn=await multicallSafe(ap4.map(p=>({to:p.contract,data:SEL.stakeNonces+pad(p.wallet)})));
+  const calls=[]; ap4.forEach((p,j)=>{ const n=Math.min(Number(big(nn[j])),5000); for(let i=0;i<n;i++) calls.push({p,i}); });
+  await runPool(calls,300,5,async chunk=>{
+    const r=await multicallSafe(chunk.map(c=>({to:c.p.contract,data:SEL.stakeNonceInfos+pad(c.p.wallet)+h32(c.i)})));
+    r.forEach((x,j)=>{ if(!x||x.length<2+64*3) return; const st=parseInt(x.slice(66,130),16); const amt=BigInt('0x'+x.slice(130,194)); const c=chunk[j];
+      const ak=AP4_KEY[c.p.contract]+':'+st; if(ADJ_SET.has(ak)){ const cr=adjCorr(ak,amt); c.p.adj+=amt; c.p.adjCorr+=cr; c.p.adjList.push({st,amt,cr,fix:ADJ_FIX.has(ak)}); } });
+  },(d,t)=>prog(d,t,`Calculando saldos AP 4.0: ${d.toLocaleString('en-US')} de ${t.toLocaleString('en-US')}`));
+  ap4.forEach(p=>{ if(p.adj>p.bal) p.adj=p.bal; p.user=p.bal-p.adj; });
+}
+async function readUsers(prog){
+  const rp='0x'+(await rpc('eth_call',[{to:INITIAL_AP4,data:SEL.referralProgram},'latest'])).slice(26);
+  const last=parseInt(await rpc('eth_call',[{to:rp,data:SEL.lastUserId},'latest']),16);
+  const ids=[]; for(let id=FIRST_USER_ID; id<=last; id++) ids.push(id);
+  const users=new Set();
+  await runPool(ids,500,4,async chunk=>{
+    const r=await multicallSafe(chunk.map(id=>({to:rp,data:SEL.userAddressById+h32(id)})));
+    r.forEach(x=>{ if(x&&big(x)!==0n) users.add('0x'+x.slice(26)); });
+  },(d,t)=>prog(d,t,`Leyendo usuarios registrados: ${d.toLocaleString('en-US')} de ${t.toLocaleString('en-US')} IDs · ${users.size.toLocaleString('en-US')} usuarios`));
+  return [...users];
 }
 
+// ---------- Lectura de archivos ----------
+async function fileToText(f){
+  if(/\.(xlsx|xls)$/i.test(f.name)){ const wb=XLSX.read(await f.arrayBuffer()); return wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n'); }
+  return await f.text();
+}
 function parseInput(text){
-  const pairs=[],seen=new Set(),walletsOnly=[];
+  const pairs=[],seen=new Set(),walletsOnly=new Set();
   for(const line of text.split(/\r?\n/)){
     const found=(line.match(/0x[a-fA-F0-9]{40}/g)||[]).map(x=>x.toLowerCase());
     if(!found.length) continue;
     const contract=found.find(x=>byAddr[x]);
-    const wallet=found.find(x=>!byAddr[x]);
-    if(contract&&wallet){const k=wallet+contract;if(!seen.has(k)){seen.add(k);pairs.push([wallet,contract])}}
-    else if(wallet&&!contract){ found.filter(x=>!byAddr[x]).forEach(w=>{ if(!walletsOnly.includes(w)) walletsOnly.push(w); }); }
+    const wallets=found.filter(x=>!byAddr[x]&&!NFT_CONTRACTS[x]);
+    if(contract&&wallets.length){ const k=wallets[0]+contract; if(!seen.has(k)){seen.add(k);pairs.push([wallets[0],contract])} }
+    else wallets.forEach(w=>walletsOnly.add(w));
   }
-  for(const w of walletsOnly) for(const c of CONTRACTS){const k=w+c.addr;if(!seen.has(k)){seen.add(k);pairs.push([w,c.addr])}}
-  return pairs;
+  return {pairs,wallets:[...walletsOnly]};
 }
+function allWalletsIn(text){ return [...new Set((text.match(/0x[a-fA-F0-9]{40}/g)||[]).map(x=>x.toLowerCase()).filter(x=>!byAddr[x]&&!NFT_CONTRACTS[x]))]; }
 
 document.getElementById('file').addEventListener('change',async e=>{
   const f=e.target.files[0]; if(!f) return;
-  let text;
-  if(/\.(xlsx|xls)$/i.test(f.name)){
-    const wb=XLSX.read(await f.arrayBuffer());
-    text=wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n');
-  } else text=await f.text();
-  document.getElementById('input').value=text;
-  setStatus(`Archivo cargado: ${f.name}. ${parseInput(text).length} combinaciones wallet-contrato para revisar.`);
+  const text=await fileToText(f); document.getElementById('input').value=text;
+  const p=parseInput(text); setStatus('B',`Archivo cargado: ${f.name}. ${p.pairs.length? p.pairs.length+' combinaciones wallet-contrato':p.wallets.length+' wallets'} para revisar.`);
+});
+document.getElementById('fileFull').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f){fullExtraWallets=[];return}
+  fullExtraWallets=allWalletsIn(await fileToText(f));
+  document.getElementById('fileFullInfo').textContent=`${fullExtraWallets.length.toLocaleString('en-US')} wallets cargadas de ${f.name}`;
 });
 
-function setStatus(t){document.getElementById('status').innerHTML=t}
+function setStatus(p,t){document.getElementById('status'+p).innerHTML=t}
+function setProg(p,d,t){document.getElementById('prog'+p).style.width=(t?100*d/t:0)+'%'}
+function busy(on){ ['runFull','run','runHist'].forEach(id=>document.getElementById(id).disabled=on); document.getElementById('stopFull').disabled=!on; }
 
-async function run(){
-  const pairs=parseInput(document.getElementById('input').value);
-  if(!pairs.length){setStatus('<span class="bad">No encontré direcciones de wallet válidas (0x… de 42 caracteres).</span>');return}
-  stopNow=false; rows=[];
-  document.getElementById('run').disabled=true; document.getElementById('stop').disabled=false;
+// ---------- Modos ----------
+async function runFull(){
+  stopNow=false; busy(true); mode='full'; positions=[]; coverage=null;
+  const prog=(d,t,msg)=>{setProg('A',d,t);setStatus('A',msg)};
   try{
-    await loadMeta();
-    let done=0; const total=pairs.length; const conc=4; let i=0;
-    async function worker(){
-      while(i<pairs.length && !stopNow){
-        const [w,ca]=pairs[i++]; const c=byAddr[ca];
-        const bal=toUnits(await ethCall(ca,SEL.balanceOf+pad(w)));
-        let eq=0n; if(bal>0n) eq=toUnits(await ethCall(ca,SEL.rewEq+pad(w)));
-        rows.push({wallet:w,nft:NFT_CONTRACTS[w]||'',contract:ca,name:c.name,type:c.type,platform:c.platform,token:c.token,amount:fmtUnits(bal),eqSym:c.rewardSym,eq:fmtUnits(eq)});
-        done++; document.getElementById('prog').style.width=(100*done/total)+'%';
-        if(done%5===0||done===total) setStatus(`Revisadas ${done} de ${total} combinaciones…`);
-      }
-    }
-    await Promise.all(Array.from({length:conc},worker));
-    setStatus(stopNow?`<span class="warn">Detenido. Se muestran ${rows.length} resultados.</span>`:`<span class="ok">Listo. ${rows.length} combinaciones revisadas.</span>`);
+    const users=await readUsers(prog); if(stopNow) throw new Error('Detenido');
+    const all=[...new Set([...users,...fullExtraWallets])].filter(w=>!NFT_CONTRACTS[w]);
+    const pairs=[]; for(const c of CONTRACTS) for(const w of all) pairs.push([w,c.addr]);
+    positions=await checkPairs(pairs,prog,`Revisando ${all.length.toLocaleString('en-US')} wallets en 19 contratos`); if(stopNow) throw new Error('Detenido');
+    await splitAdmin(prog);
+    await checkIsContract([...new Set(positions.map(p=>p.wallet))],prog);
+    setStatus('A','Calculando cobertura por contrato…');
+    const ts=await multicallSafe(CONTRACTS.map(c=>({to:c.addr,data:SEL.totalSupply})));
+    coverage=CONTRACTS.map((c,i)=>{ const T=big(ts[i]); const S=positions.filter(p=>p.contract===c.addr).reduce((a,p)=>a+p.bal,0n); const pct=T>0n?Number(S*1000n/T)/10:0; return {c,T,S,pct,n:positions.filter(p=>p.contract===c.addr).length}; });
+    window._meta={users:users.length,extra:all.length-users.length,total:all.length};
+    setProg('A',1,1); setStatus('A',`<span class="ok">Listo. ${all.length.toLocaleString('en-US')} wallets revisadas (${users.length.toLocaleString('en-US')} usuarios registrados${all.length>users.length?' + '+(all.length-users.length)+' del archivo':''}).</span>`);
     render();
-  }catch(err){ setStatus('<span class="bad">Error: '+err.message+'. Revisa tu conexión a internet y vuelve a intentar.</span>'); render(); }
-  document.getElementById('run').disabled=false; document.getElementById('stop').disabled=true;
+  }catch(err){ setStatus('A',(err.message==='Detenido'?'<span class="warn">Detenido.':'<span class="bad">Error: '+err.message+'. Revisa tu conexión y vuelve a intentar.')+'</span>'); if(positions.length) render(); }
+  busy(false);
+}
+async function runWallets(){
+  const {pairs,wallets}=parseInput(document.getElementById('input').value);
+  let list=pairs; if(!list.length) for(const w of wallets) for(const c of CONTRACTS) list.push([w,c.addr]);
+  if(!list.length){ setStatus('B','<span class="bad">No encontré wallets válidas (0x… de 42 caracteres).</span>'); return; }
+  stopNow=false; busy(true); mode='wallets'; positions=[]; coverage=null;
+  const prog=(d,t,msg)=>{setProg('B',d,t);setStatus('B',msg)};
+  try{
+    positions=await checkPairs(list,prog,'Revisando');
+    await splitAdmin(prog);
+    await checkIsContract([...new Set(positions.map(p=>p.wallet))],prog);
+    setProg('B',1,1); setStatus('B',`<span class="ok">Listo. ${positions.length} posiciones con saldo.</span>`+(positions.length?'':' Ninguna de esas wallets tiene saldo en estos contratos.'));
+    render();
+  }catch(err){ setStatus('B','<span class="bad">Error: '+err.message+'.</span>'); }
+  busy(false);
 }
 
-function visibleRows(){ const hide=document.getElementById('hideZero').checked; return rows.filter(r=>!hide||r.amount>0).sort((a,b)=>a.wallet.localeCompare(b.wallet)||a.name.localeCompare(b.name)); }
+// ---------- Resultados ----------
 function summary(){
   const m={};
-  for(const r of rows){ if(!(r.amount>0)) continue;
-    const s=m[r.wallet]||(m[r.wallet]={wallet:r.wallet,nft:r.nft,NIMB:0,GNIMB:0,lp:[],nPos:0});
-    s.nPos++;
-    if(r.type==='Staking'){ if(r.token==='NIMB') s.NIMB+=r.amount; else if(r.token==='GNIMB') s.GNIMB+=r.amount; }
-    else s.lp.push(`${r.name}: ${r.amount} LP (≈ ${r.eq} ${r.eqSym})`);
+  for(const p of positions){
+    const c=byAddr[p.contract];
+    const s=m[p.wallet]||(m[p.wallet]={wallet:p.wallet,isC:!!isContract[p.wallet],NB:0,AP:0,GNIMB:0,lp:{},n:0});
+    s.n++;
+    if(c.type==='Staking'){ const v=toNum(p.bal); if(c.token==='NIMB') s.NB+=v; else if(c.addr!=='0x706065716569f20971f9cf8c66d092824c284584') s.GNIMB+=v; }
+    else if(c.type==='Staking AP 4.0'){ s.AP+=toNum(posAmount(p)); }
+    else s.lp[c.name]=(s.lp[c.name]||0)+toNum(p.bal);
   }
-  return Object.values(m).sort((a,b)=>b.GNIMB-a.GNIMB||b.NIMB-a.NIMB);
+  return Object.values(m).sort((a,b)=>b.GNIMB-a.GNIMB||(b.NB+b.AP)-(a.NB+a.AP));
 }
-const nf=v=>v.toLocaleString('en-US',{maximumFractionDigits:6});
+// Monto que cuenta de cada posición (en AP 4.0 incluye los ajustes de conversión)
+const posAmount=p=>AP4_KEY[p.contract]&&p.user!==undefined?p.user+(p.adjCorr||0n):p.bal;
+const nf=v=>v===''||v==null?'':Number(v).toLocaleString('en-US',{maximumFractionDigits:6});
+const kv=(rows)=>'<table class="kv">'+rows.filter(r=>r).map(([l,v,b])=>`<tr><td>${l}</td><td class="n">${b?'<b>'+v+'</b>':v}</td></tr>`).join('')+'</table>';
 function render(){
   document.getElementById('results').style.display='';
-  const v=visibleRows(), s=summary();
-  const tN=s.filter(x=>!x.nft).reduce((a,x)=>a+x.NIMB,0), tG=s.filter(x=>!x.nft).reduce((a,x)=>a+x.GNIMB,0);
-  document.getElementById('stats').innerHTML=
-    `<div class="stat"><span class="muted">Wallets con saldo</span><b>${s.filter(x=>!x.nft).length}</b></div>`+
-    `<div class="stat"><span class="muted">Posiciones con saldo</span><b>${rows.filter(r=>r.amount>0).length}</b></div>`+
-    `<div class="stat"><span class="muted">NIMB en staking (sin NFT)</span><b>${nf(tN)}</b></div>`+
-    `<div class="stat"><span class="muted">GNIMB en staking (sin NFT)</span><b>${nf(tG)}</b></div>`;
-  document.getElementById('rtable').innerHTML='<tr><th>Wallet</th><th>Contrato</th><th>Tipo</th><th>Token</th><th>Monto</th><th>Equivalente</th><th>Nota</th></tr>'+
-    v.map(r=>`<tr><td>${r.wallet}</td><td>${r.name}</td><td>${r.type}</td><td>${r.token}</td><td class="n">${nf(r.amount)}</td><td class="n">${r.amount>0?nf(r.eq)+' '+r.eqSym:''}</td><td>${r.nft?'<span class="pill">Contrato NFT: '+r.nft+'</span>':''}</td></tr>`).join('');
+  document.getElementById('resTitle').textContent=mode==='full'?'Reporte completo':'Resultado';
+  const s=summary(), pers=s.filter(x=>!x.isC);
+  const sum=k=>pers.reduce((a,x)=>a+x[k],0);
+  document.getElementById('stats').innerHTML=kv([
+    ['Wallets con saldo',pers.length.toLocaleString('en-US')],
+    ['NIMB en staking – Black platform',nf(Math.round(sum('NB')*100)/100)],
+    ['NIMB en staking – AP 4.0',nf(Math.round(sum('AP')*100)/100)],
+    ['GNIMB en staking',nf(Math.round(sum('GNIMB')*100)/100)]]);
+  renderTables();
 }
-document.getElementById('hideZero').addEventListener('change',()=>{if(rows.length)render()});
+function walletCard(x){
+  return `<div class="wcard"><div class="wh">${x.wallet}${x.isC?' <span class="pill w">Contrato</span>':''}</div>`+kv([
+    x.NB?['NIMB en staking – Black platform',nf(x.NB)]:null,
+    x.AP?['NIMB en staking – AP 4.0',nf(x.AP)]:null,
+    x.GNIMB?['GNIMB en staking',nf(x.GNIMB)]:null,
+    ...LP_ORDER.filter(c=>x.lp[c.name]).map(c=>[c.token,nf(x.lp[c.name])])])+'</div>';
+}
+function renderTables(){
+  const q=(document.getElementById('search').value||'').trim().toLowerCase();
+  let s=summary(); if(q) s=s.filter(x=>x.wallet.includes(q));
+  const LIM=200; const shown=s.slice(0,LIM);
+  document.getElementById('showing').textContent=s.length>LIM?`Mostrando ${LIM} de ${s.length.toLocaleString('en-US')} wallets (el Excel trae todas)`:`${s.length.toLocaleString('en-US')} wallets`;
+  document.getElementById('rtable').innerHTML=shown.map(walletCard).join('');
+  const cw=document.getElementById('covWrap');
+  if(coverage){ cw.style.display='';
+    document.getElementById('covtable').innerHTML='<tr><th>Contrato</th><th>Token</th><th>Total en el contrato</th><th>Encontrado en wallets</th><th>% cubierto</th><th>Nota</th></tr>'+
+      coverage.map(r=>`<tr><td>${r.c.name}</td><td>${r.c.token}</td><td class="n">${nf(toNum(r.T))}</td><td class="n">${nf(toNum(r.S))}</td><td class="n ${r.pct>=95?'ok':'warn'}">${r.pct}%</td><td>${NFT_NOTE[r.c.name]||(r.pct>=95?'Completo':'')}</td></tr>`).join('');
+  } else cw.style.display='none';
+}
+
+// ---------- Excel (generado sin librerías externas) ----------
+const _enc=new TextEncoder();
+const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const _crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function _zip(files){const parts=[],cd=[];let off=0;for(const [name,data] of files){const nb=_enc.encode(name),d=_enc.encode(data),c=_crc(d);const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);parts.push(new Uint8Array(h.buffer),nb,d);const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);cd.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+d.length}const cdLen=cd.reduce((a,b)=>a+b.length,0);const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdLen,true);end.setUint32(16,off,true);return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const _esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const _col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function _sheet(rows,widths){const cols='<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';let filt=true;const body=rows.map((r0,ri)=>{let st0='',r=r0;if(r0&&r0.h!==undefined){r=[r0.h,''];st0='1';filt=false}else if(r0&&r0.b){r=r0.b;st0='3'}else if(ri===0)st0='1';return `<row r="${ri+1}">`+r.map((v,ci)=>{const ref=_col(ci)+(ri+1);let st=st0?` s="${st0==='3'&&typeof v==='number'?'4':st0}"`:(typeof v==='number'?' s="2"':'');if(v===''||v==null)return st0==='1'?`<c r="${ref}" s="1"/>`:'';return typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t>${_esc(v)}</t></is></c>`}).join('')+'</row>'}).join('');const af=filt&&rows.length>1&&Array.isArray(rows[0])?`<autoFilter ref="A1:${_col(rows[0].length-1)}${rows.length}"/>`:'';return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">${af?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':''}</sheetView></sheetViews>${cols}<sheetData>${body}</sheetData>${af}</worksheet>`}
+function makeXlsx(sheets){const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${_esc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.######"/></numFmts><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A68"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="2" applyFont="1"/><xf fontId="2" numFmtId="164" applyFont="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]];sheets.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,_sheet(s.rows,s.widths)]));return _zip(files)}
 
 function exportXlsx(){
-  const det=visibleRows().map(r=>({'Wallet':r.wallet,'Contrato':r.name,'Dirección contrato':r.contract,'Tipo':r.type,'Plataforma':r.platform,'Token depositado':r.token,'Monto':r.amount,'Equivalente en token de rewards':r.amount>0?r.eq:'','Token de rewards':r.amount>0?r.eqSym:'','Nota':r.nft?'Contrato NFT ('+r.nft+') – no sumar como usuario':''}));
-  const sum=summary().map(s=>({'Wallet':s.wallet,'NIMB en staking':s.NIMB,'GNIMB en staking':s.GNIMB,'Posiciones LP':s.lp.join(' | '),'Nº de posiciones':s.nPos,'Nota':s.nft?'Contrato NFT ('+s.nft+') – no sumar como usuario':''}));
-  const ctr=CONTRACTS.map(c=>({'Nombre':c.name,'Tipo':c.type,'Plataforma':c.platform,'Token depositado':c.token||'','Token de rewards':c.rewardSym||'','Dirección':c.addr}));
-  const wb=XLSX.utils.book_new();
-  const add=(data,name,widths)=>{const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
-  add(sum,'Resumen por wallet',[44,18,18,70,14,40]);
-  add(det,'Detalle',[44,32,44,12,22,18,18,18,14,40]);
-  add(ctr,'Contratos',[32,12,22,18,16,44]);
+  const s=summary();
+  const pers=s.filter(x=>!x.isC);const tot=k=>pers.reduce((a,x)=>a+x[k],0);
+  const sumRows=blockSheet('Resumen de staking por wallet',[['Wallets con saldo',pers.length],{b:['NIMB en staking – Black platform',tot('NB')]},{b:['NIMB en staking – AP 4.0',tot('AP')]},{b:['GNIMB en staking',tot('GNIMB')]}],
+    s.map(x=>({wallet:x.wallet+(x.isC?'  (contrato)':''),rows:[x.NB?{b:['NIMB en staking – Black platform',x.NB]}:null,x.AP?{b:['NIMB en staking – AP 4.0',x.AP]}:null,x.GNIMB?{b:['GNIMB en staking',x.GNIMB]}:null,...LP_ORDER.filter(c=>x.lp[c.name]).map(c=>[c.token,x.lp[c.name]])].filter(Boolean)})));
+  const det=[['Wallet','¿Es un contrato?','Contrato','Dirección del contrato','Plataforma','Tipo','Token','Monto en staking','Equivalente LP al momento del stake','Moneda del equivalente']];
+  [...positions].sort((a,b)=>a.wallet.localeCompare(b.wallet)||byAddr[a.contract].name.localeCompare(byAddr[b.contract].name)).forEach(p=>{const c=byAddr[p.contract];const lp=c.type==='LP staking';det.push([p.wallet,isContract[p.wallet]?'Sí':'No',c.name,c.addr,c.platform,c.type,c.token,toNum(posAmount(p)),lp?toNum(p.eq):'',lp?c.rew:''])});
+  const sheets=[{name:'Resumen por wallet',rows:sumRows,widths:[60,22]},{name:'Detalle',rows:det,widths:[46,14,32,46,22,16,16,20,24,18]}];
+  if(coverage){const cov=[['Contrato','Dirección','Plataforma','Token','Total registrado en el contrato','Total encontrado en wallets','% cubierto','Wallets con saldo','Nota']];coverage.forEach(r=>cov.push([r.c.name,r.c.addr,r.c.platform,r.c.token,toNum(r.T),toNum(r.S),r.pct,r.n,NFT_NOTE[r.c.name]||(r.pct>=95?'Completo':'')]));sheets.push({name:'Cobertura por contrato',rows:cov,widths:[32,46,22,16,26,26,12,16,70]})}
   const d=new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb,`Nimbus_staking_LP_${d}.xlsx`);
+  const notas=[['Notas sobre este reporte'],['Fecha del reporte: '+d+' (saldos leídos directamente de BNB Smart Chain; los contratos están congelados).']];
+  if(mode==='full'&&window._meta) notas.push([`Wallets revisadas: ${window._meta.total.toLocaleString('en-US')} (usuarios registrados en el programa de referidos${window._meta.extra?' + wallets del archivo subido':''}). Cada wallet se revisó en los 19 contratos.`]);
+  notas.push(['"Monto en staking" = saldo actual en el contrato. Ya descuenta todos los retiros.'],
+    ['NIMB en staking – Black platform = contratos NIMB_SOFT_APR5, NIMB_T60, NIMB_T180, NIMB_T365 y NIMB_APR60. NIMB en staking – AP 4.0 = los 3 contratos del Affiliate Program 4.0.'],
+    ['GNIMB_T180_APR9 (old): sus posiciones se migraron a GNIMB_T180_APR9; el saldo del contrato viejo no se suma para no contarlo dos veces.'],
+    ['"¿Es un contrato?" = Sí: el staker es un smart contract, no una wallet personal.'],
+    ['Pendiente (fase NFT): NIMB_APR60, GNIMB_APR60 y la parte de LP_BNB_GNIMB / LP_BNB_NIMB depositada por los contratos NFT Smart Staker y SmartLP.']);
+  sheets.push({name:'Notas',rows:notas,widths:[150]});
+  const blob=makeXlsx(sheets);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Nimbus_staking_LP_${mode==='full'?'completo_':''}${d}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+
+// ===== HX: historial completo de staking (AP 4.0 + Black platform) =====
+const HX=(()=>{
+const NODE='https://bsc-mainnet.nodereal.io/v1/';const PUBKEY='64a9df0874fb4a93b9d0a3849de012d3';
+const DS=['https://bsc-dataseed1.binance.org','https://bsc-dataseed2.binance.org','https://bsc-dataseed3.binance.org','https://bsc-dataseed4.binance.org','https://bsc-dataseed1.defibit.io','https://bsc-dataseed.bnbchain.org'];
+const C={}; // dirección -> datos del contrato
+[['0x5d96707c70447411F91313836f6526fFA3B1f9dd','NIMB_SOFT_APR5','Black','NIMB'],['0x9550Bc7682F66A7D0217b3D7a7234B825110E6a3','NIMB_T60_APR15','Black','NIMB'],['0x059636d39C8ac8A86493036bc649a64738FB73ED','NIMB_T180_APR20','Black','NIMB'],['0xD52Bb0fFEdf6a0F7419E55aE754aACf60F0701Ab','NIMB_T365_APR10','Black','NIMB'],['0x16163004a593Fba27cd9AdA24b1Ce015600f80e7','NIMB_APR60 (Smart Staker)','Black','NIMB'],
+ ['0x3aA2B9de4ce397d93E11699C3f07B769b210bBD5','GNIMB_SOFT_APR5','Black','GNIMB'],['0xdEF57A7722D4411726ff40700Eb7b6876BEE7ECB','GNIMB_T90_APR7','Black','GNIMB'],['0x706065716569f20971F9CF8c66D092824c284584','GNIMB_T180_APR9 (old)','Black','GNIMB'],['0xc72afd2CAF38cb8D550E93f2D5D527601707f0AA','GNIMB_T180_APR9','Black','GNIMB'],['0x5f4651a50e22ffd7de7634837bdcc71c66d9bf40','GNIMB_T365_APR4','Black','GNIMB'],['0xCBF703EC5084a79944D3802f81E7907323d7e91A','GNIMB_APR60 (Smart Staker)','Black','GNIMB'],
+ ['0xE6E05F9be11697c8EE204e7E1c44f4BBB9ddAEF4','AP4 NIMB_T90_APR40 (90 días)','AP4','NIMB','T90'],['0xd72DbaECd95892694Fd1e62a9C3023D9A692Ef12','AP4 NIMB_T180_APR20 (180 días)','AP4','NIMB','T180'],['0x89dcb72D013d7DEF788f8994448327deE9bd3180','AP4 NIMB_T365_APR30 (1 año)','AP4','NIMB','T365']
+].forEach(([a,n,p,t,k])=>C[a.toLowerCase()]={addr:a.toLowerCase(),name:n,plat:p,token:t,k});
+const INIT='0x22777f4a79c2a39c47d71e4558f2245ca3afe1ed',NIMB='0xcb492c701f7fe71bc9c4b703b84b0da933ff26bb';
+const TOP={st:'0x9e71bc8eea02a63969f509818f2dafb9254532904319f9dbda79b67bd34a5f3d',wd:'0x7084f5476618d8e60b11ef0d7d3f06914655adb8793e28ff7f018d4c76d505d5',buy:'0xff357386b5c90e9e1ca83ebeb9fb7936002632fdd2308f4b942dd9d0452113be'};
+const ADJ_FIX_H=new Set(['T365:527013630000000000000000']);
+const ADJ=new Set(['T365:20004000000000000000000','T365:170121573000000000000','T365:156000000000000000000','T365:527013630000000000000000','T365:30830000000000000000','T365:17170000000000000000','T365:6300000000000000000','T365:29290000000000000000','T365:67660000000000000000','T365:194344000000000000000','T365:55535000000000000000','T365:332011000000000000000','T365:30282000000000000000','T365:10100000000000000000','T365:4800000000000000000','T365:5600000000000000000','T365:13220000000000000000','T365:102520000000000000000','T365:73480000000000000000','T365:32778300000000000000','T365:1700268973000000000000','T365:75238234880000000000','T365:19720617360000000000','T365:348282936200000000000','T365:54934725000000000000','T365:43713141000000000000','T365:160422286500000000000','T365:69371031000000000000','T180:16682546000000000000000000','T180:7219540000000000000000000']);
+const NFT=new Set(['0x8b9097a85d6d566bf339b12cb423f86cd2651d90','0x3b34a1686a0331833ecbcd88fccc6c92aaba6ba9','0x4032e41eabe002f5e4b28d3b47a8e23660b09e6d','0x84b9e5ba5683639cb328d4c84ba8389ec66f9205','0x423af098f334f16e243f290d54da3d4405fa6f7e','0xaa0f759b9f280b43ce43e167cf35c02d40bea1fa','0x3634adc5b10e8798a3f3133c0e6f6029d0a82e4a','0x5779c7291cd9beaffadbb4c47a40c7e77613a137','0xca6efdda01eb57a416586194ef457bf8f8da081e','0x8533f194800e0d96e34920ae086d45eb1db58c74','0x3e3fb34bf04d237bb90356e14ed90ffa71f8e6da','0x562928062fe9052ddc01d698e222cb93a98584d0','0x55e9c48ac0a011358d2cea8b2fe64816f77b5942',INIT]);
+const BLACK=Object.values(C).filter(c=>c.plat==='Black');const OLD_G180='0x706065716569f20971f9cf8c66d092824c284584';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const pad=a=>a.toLowerCase().replace('0x','').padStart(64,'0');const h32=n=>BigInt(n).toString(16).padStart(64,'0');
+const toNum=v=>{const neg=v<0n;if(neg)v=-v;const i=v/10n**18n;const f=(v%10n**18n).toString().padStart(18,'0').slice(0,6);return (neg?-1:1)*Number(i.toString()+'.'+f)};
+const F=(typeof window!=='undefined'&&window._origFetch)||fetch;
+let ri=0;async function rpc(m,p){for(let t=0;t<10;t++){try{const j=await (await F(DS[(ri+t)%DS.length],{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})})).json();if(j.result!==undefined)return j.result}catch(e){}ri++;await sleep(300*(t+1))}throw new Error('No se pudo conectar con la blockchain')}
+async function mc(calls){const n=calls.length;let offs='',body='',cur=n*32;for(const c of calls){offs+=h32(cur);const d=c.data.slice(2);const len=d.length/2;const t=c.to.toLowerCase().slice(2).padStart(64,'0')+h32(64)+h32(len)+d.padEnd(Math.ceil(len/32)*64,'0');body+=t;cur+=t.length/2}const res=await rpc('eth_call',[{to:'0xcA11bde05977b3631167028862bE2a173976CA11',data:'0xbce38bd7'+'0'.repeat(64)+h32(64)+h32(n)+offs+body},'latest']);const R=res.slice(2);const w=i=>R.slice(i*2,i*2+64);const ao=parseInt(w(0),16),L=parseInt(w(ao),16),b=ao+32,o=[];for(let i=0;i<L;i++){const eo=b+parseInt(w(b+i*32),16);const ok=parseInt(w(eo),16)===1;const bo=eo+parseInt(w(eo+32),16);const bl=parseInt(w(bo),16);o.push(ok&&bl>=32?'0x'+R.slice((bo+32)*2,(bo+32)*2+bl*2):null)}if(o.length!==n)throw new Error('mc');return o}
+async function mcs(c){for(let t=0;t<4;t++){try{return await mc(c)}catch(e){await sleep(800*(t+1))}}if(c.length<2)throw new Error('mc');const h=Math.ceil(c.length/2);return [...await mcs(c.slice(0,h)),...await mcs(c.slice(h))]}
+const big=h=>(!h||h==='0x')?0n:BigInt(h.slice(0,66));
+
+async function fetchLogs(key,onProg,stop,fromB=13500000,toB=46000000){
+  const url=NODE+(key||PUBKEY);const addrs=[...Object.keys(C),INIT];const topics=[[TOP.st,TOP.wd,TOP.buy]];
+  const ranges=[];for(let b=fromB;b<toB;b+=50000)ranges.push([b,Math.min(b+49999,toB)]);
+  const logs=[];let i=0,done=0;const failed=[];
+  async function worker(){while(i<ranges.length&&!(stop&&stop())){const [a,b]=ranges[i++];let ok=false;
+    for(let t=0;t<12&&!ok;t++){try{const r=await (await F(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_getLogs',params:[{address:addrs,fromBlock:'0x'+a.toString(16),toBlock:'0x'+b.toString(16),topics}]})})).json();
+      if(r.result){logs.push(...r.result);ok=true}else await sleep(2500*(t+1))}catch(e){await sleep(2500*(t+1))}}
+    if(!ok)failed.push([a,b]);done++;onProg&&onProg(done,ranges.length,`Leyendo historial de la blockchain: ${done} de ${ranges.length} tramos · ${logs.length.toLocaleString('en-US')} eventos`)}}
+  await Promise.all([1,2].map(worker));
+  if(failed.length)throw new Error(`No se pudieron leer ${failed.length} tramos de bloques (límite del proveedor). Espera unos minutos y vuelve a intentar, o usa tu propia clave de NodeReal.`);
+  return logs;
+}
+function build(logs){
+  const seen=new Set(),byTx={};for(const l of logs){const k=l.transactionHash+':'+l.logIndex;if(seen.has(k))continue;seen.add(k);(byTx[l.transactionHash]=byTx[l.transactionHash]||[]).push(l)}
+  const W={},moves=[],excluded=[],tokens=new Set();
+  const w=a=>W[a]||(W[a]={wallet:a,pay:{},buy:{T90:0n,T180:0n,T365:0n},rs:0n,rsSent:0n,dir:0n,adjRaw:0n,adjCorr2:0n,wd:{T90:0n,T180:0n,T365:0n},bdep:{},bwd:{}});
+  for(const [tx,ls] of Object.entries(byTx)){
+    const buys=ls.filter(l=>l.address.toLowerCase()===INIT&&l.topics[0]===TOP.buy).map(l=>({token:'0x'+l.topics[1].slice(26),rec:'0x'+l.topics[3].slice(26),paid:BigInt('0x'+l.data.slice(2,66))}));
+    buys.forEach(b=>tokens.add(b.token));
+    for(const l of ls){const c=C[l.address.toLowerCase()];if(!c||(l.topics[0]!==TOP.st&&l.topics[0]!==TOP.wd))continue;
+      const u='0x'+l.topics[1].slice(26);if(NFT.has(u))continue;const amt=BigInt('0x'+l.data.slice(2,66));const ts=parseInt(l.blockTimestamp||'0x0',16);const x=w(u);const isW=l.topics[0]===TOP.wd;
+      if(c.plat==='Black'){if(isW){x.bwd[c.addr]=(x.bwd[c.addr]||0n)+amt;moves.push({ts,u,type:'Retiro',c,amt,tx})}else{x.bdep[c.addr]=(x.bdep[c.addr]||0n)+amt;moves.push({ts,u,type:'Depósito',c,amt,tx})}continue}
+      if(isW){x.wd[c.k]+=amt;moves.push({ts,u,type:'Retiro',c,amt,tx});continue}
+      const mine=buys.filter(b=>b.rec===u);
+      if(mine.length){const isRs=mine.some(b=>b.token===NIMB);let paid=null,tok=null;mine.filter(b=>!b.used).forEach(b=>{if(b.token===NIMB)x.rsSent+=b.paid;else x.pay[b.token]=(x.pay[b.token]||0n)+b.paid;paid=(paid||0n)+b.paid;tok=b.token;b.used=true});
+        if(isRs){x.rs+=amt;moves.push({ts,u,type:'Restake',c,amt,tx,paid,tok})}else{x.buy[c.k]+=amt;moves.push({ts,u,type:'Compra (depósito inicial)',c,amt,tx,paid,tok})}}
+      else if(ADJ.has(c.k+':'+amt.toString())){const fix=ADJ_FIX_H.has(c.k+':'+amt.toString());const cr=fix?amt*3n/10000n:amt;x.adjRaw+=amt;x.adjCorr2+=cr;excluded.push({ts,u,c,amt,tx,cr,fix});moves.push({ts,u,type:'Restake',c,amt:cr,tx})}
+      else{x.dir+=amt;moves.push({ts,u,type:'Depósito directo',c,amt,tx})}}}
+  moves.sort((a,b)=>a.ts-b.ts);excluded.sort((a,b)=>a.ts-b.ts);
+  return {W,moves,excluded,tokens:[...tokens]};
+}
+async function finish(H,onProg){
+  H.sym={};for(const t of H.tokens){try{const h=await rpc('eth_call',[{to:t,data:'0x95d89b41'},'latest']);const len=parseInt(h.slice(66,130),16);let s='';for(let i=0;i<len;i++)s+=String.fromCharCode(parseInt(h.slice(130+i*2,132+i*2),16));H.sym[t]=/BNB/i.test(s)?'BNB':s}catch(e){H.sym[t]='?'}}
+  const wallets=Object.keys(H.W);const pairs=[];for(const u of wallets)for(const a of Object.keys(C))pairs.push([u,a]);const bal={};
+  for(let i=0;i<pairs.length;i+=400){const ch=pairs.slice(i,i+400);const r=await mcs(ch.map(([u,a])=>({to:a,data:'0x70a08231'+pad(u)})));r.forEach((x,j)=>bal[ch[j][0]+ch[j][1]]=big(x));onProg&&onProg(i,pairs.length,`Leyendo saldos actuales: ${i.toLocaleString('en-US')} de ${pairs.length.toLocaleString('en-US')}`)}
+  const admBy={};for(const e of H.excluded){const k=e.u+e.c.addr;admBy[k]=(admBy[k]||0n)+e.amt}
+  for(const x of Object.values(H.W)){x.bal={};for(const a of Object.keys(C)){let b=bal[x.wallet+a]||0n;const ad=admBy[x.wallet+a]||0n;x.bal[a]=b>ad?b-ad:0n}}
+  return H;
+}
+function rows(H){
+  const order=['BNB','BUSD','USDT',...[...new Set(Object.values(H.sym))].filter(s=>!['BNB','BUSD','USDT','NIMB'].includes(s))];
+  const ap=Object.values(C).filter(c=>c.plat==='AP4');
+  const R=Object.values(H.W).map(x=>{const pay={};for(const [t,v] of Object.entries(x.pay)){const s=H.sym[t]||'?';pay[s]=(pay[s]||0)+toNum(v)}
+    const apDep=x.buy.T90+x.buy.T180+x.buy.T365+x.rs+x.dir+x.adjCorr2,apWd=x.wd.T90+x.wd.T180+x.wd.T365,apCur=ap.reduce((a,c)=>a+x.bal[c.addr],0n)+x.adjCorr2;
+    const sumT=(o,t)=>BLACK.filter(c=>c.token===t).reduce((a,c)=>a+(o[c.addr]||0n),0n);
+    const bN={dep:sumT(x.bdep,'NIMB'),wd:sumT(x.bwd,'NIMB'),cur:BLACK.filter(c=>c.token==='NIMB').reduce((a,c)=>a+x.bal[c.addr],0n)};
+    const bG={dep:sumT(x.bdep,'GNIMB'),wd:sumT(x.bwd,'GNIMB'),cur:BLACK.filter(c=>c.token==='GNIMB'&&c.addr!==OLD_G180).reduce((a,c)=>a+x.bal[c.addr],0n)};
+    const diff=(apCur-(apDep-apWd))+(bN.cur-(bN.dep-bN.wd))+(bG.cur-(bG.dep-bG.wd));
+    return {x,pay,apDep,apWd,apCalc:apDep-apWd,apCur,bN,bG,diffAP:apCur-(apDep-apWd),diffN:bN.cur-(bN.dep-bN.wd),diffG:bG.cur-(bG.dep-bG.wd)}});
+  R.sort((a,b)=>{const va=a.apCur+a.bN.cur+a.bG.cur,vb=b.apCur+b.bN.cur+b.bG.cur;return vb>va?1:vb<va?-1:0});
+  return {R,order};
+}
+function sheets(H){
+  const {R,order}=rows(H);const d=new Date().toISOString().slice(0,10);const n=v=>v===0n?'':toNum(v);
+  const s1=[['Wallet',
+    ...order.map(s=>'AP 4.0 – Pagado '+s),'AP 4.0 – NIMB comprados → 90 días','AP 4.0 – NIMB comprados → 180 días','AP 4.0 – NIMB comprados → 1 año','AP 4.0 – NIMB enviados al Restake','AP 4.0 – Restake (NIMB depositados)','AP 4.0 – Depósitos directos','AP 4.0 – Total depositado','AP 4.0 – Total retirado','AP 4.0 – Saldo calculado','AP 4.0 – Saldo en staking',
+    'Black – NIMB depositados','Black – NIMB retirados','Black – NIMB saldo calculado','Black – NIMB saldo en contrato',
+    'Black – GNIMB depositados','Black – GNIMB retirados','Black – GNIMB saldo calculado','Black – GNIMB saldo en contrato (sin GNIMB_T180 old)',
+    'Diferencia AP 4.0','Diferencia Black NIMB','Black – GNIMB en posiciones comprimidas (sin evento de depósito)']];
+  R.forEach(r=>{const x=r.x;s1.push([x.wallet,...order.map(s=>r.pay[s]||''),n(x.buy.T90),n(x.buy.T180),n(x.buy.T365),n(x.rsSent),n(x.rs+x.adjCorr2),n(x.dir),n(r.apDep),n(r.apWd),n(r.apCalc),n(r.apCur),
+    n(r.bN.dep),n(r.bN.wd),n(r.bN.dep-r.bN.wd),n(r.bN.cur),n(r.bG.dep),n(r.bG.wd),n(r.bG.dep-r.bG.wd),n(r.bG.cur),n(r.diffAP),n(r.diffN),n(r.diffG)])});
+  const s2=[['Fecha (UTC)','Wallet','Plataforma','Contrato','Token','Tipo de movimiento','Monto (+ depósito / − retiro)','Pagado / enviado','Moneda','Transacción']];
+  H.moves.forEach(m=>s2.push([new Date(m.ts*1000).toISOString().replace('T',' ').slice(0,16),m.u,m.c.plat==='AP4'?'AP 4.0 (White)':'Black platform',m.c.name,m.c.token,m.type,m.type==='Retiro'?-toNum(m.amt):toNum(m.amt),m.paid!=null?toNum(m.paid):'',m.tok?(H.sym[m.tok]||'?'):'',m.tx]));
+  const notas=[['Notas'],['Fecha del reporte: '+d+'. Datos leídos de BNB Smart Chain: eventos de los 14 contratos de staking (11 de Black platform y 3 de AP 4.0) y del contrato Initial 4.0.'],
+   ['AP 4.0 – Compra (depósito inicial) = el usuario pagó en la plataforma (BNB, BUSD o USDT) y los NIMB comprados se depositaron en el staking indicado.'],
+   ['AP 4.0 – Restake = el usuario envió NIMB (ya retirados de otro staking) y la plataforma los volvió a depositar. Hasta septiembre 2023 era 1 a 1; desde octubre 2023, 3.333,33 NIMB enviados por 1 NIMB depositado.'],
+   ['Black platform – Depósito = el usuario depositó directamente sus NIMB o GNIMB en el contrato de staking. Retiro = lo que sacó al terminar el bloqueo.'],
+   ['GNIMB_T180_APR9 (old): sus posiciones se migraron al contrato nuevo GNIMB_T180_APR9, pero el contrato viejo sigue mostrando el saldo. Para no contarlo dos veces, el saldo del contrato viejo NO se suma; su historial sí aparece en Movimientos.'],
+   ['GNIMB_T365_APR4: algunas posiciones son "comprimidas" y se crearon sin el evento normal de depósito. Ese monto aparece en la columna "GNIMB en posiciones comprimidas"; el depósito original no se puede ver en este historial.'],
+   ['Los contratos NFT (Smart Staker, SmartLP) no se cuentan como usuarios.'],
+   ['Saldo calculado = depositado − retirado. Saldo en staking = lo que registra hoy el contrato. Una diferencia en AP 4.0 indica movimientos posteriores a 2024 o fuera de los eventos estándar: revisar esa wallet.'],
+   ['Los rewards no se incluyen. El LP staking no está incluido en este historial.']];
+  return {d,list:[{name:'Resumen por wallet',rows:s1,widths:[46,...order.map(()=>14),18,18,18,18,18,14,18,18,18,20,16,16,18,18,16,16,18,18,14,14,14]},{name:'Movimientos',rows:s2,widths:[17,46,16,30,8,24,22,16,9,70]},{name:'Notas',rows:notas,widths:[150]}]};
+}
+return {C,fetchLogs,build,finish,rows,sheets,toNum};
+})();
+
+// ---------- UI del historial completo ----------
+let HIST=null;
+async function histRun(){
+  stopNow=false;busy(true);const prog=(d,t,msg)=>{setProg('D',d,t);setStatus('D',msg)};
+  try{
+    const key=(document.getElementById('nrKey').value||'').trim();
+    const logs=await HX.fetchLogs(key,prog,()=>stopNow);
+    if(stopNow) throw new Error('Detenido');
+    const H=HX.build(logs);H.logs=logs;await HX.finish(H,prog);HIST=H;
+    setProg('D',1,1);setStatus('D',`<span class="ok">Listo. ${Object.keys(H.W).length.toLocaleString('en-US')} wallets · ${H.moves.length.toLocaleString('en-US')} movimientos.</span>`);
+    histRender();
+  }catch(err){setStatus('D','<span class="bad">Error: '+err.message+'</span>')}
+  busy(false);
+}
+function histRender(){
+  if(!HIST)return;const {R,order}=HX.rows(HIST);const t=HX.toNum;const S=f=>R.reduce((a,r)=>a+f(r),0n);
+  const payTot={};R.forEach(r=>{for(const [s,v] of Object.entries(r.pay))payTot[s]=(payTot[s]||0)+v});
+  document.getElementById('histStats').innerHTML=kv([['Wallets',R.length.toLocaleString('en-US')],
+    ...order.filter(s=>payTot[s]).map(s=>['AP 4.0 – pagado en '+s,nf(Math.round(payTot[s]*100)/100)]),
+    ['AP 4.0 – NIMB en staking',nf(Math.round(t(S(r=>r.apCur))))],['Black platform – NIMB en staking',nf(Math.round(t(S(r=>r.bN.cur))))],['Black platform – GNIMB en staking',nf(Math.round(t(S(r=>r.bG.cur))))]]);
+  const q=(document.getElementById('histSearch').value||'').trim().toLowerCase();const sh=R.filter(r=>!q||r.x.wallet.includes(q)).slice(0,100);
+  const n=v=>nf(t(v));
+  document.getElementById('histTable').innerHTML=sh.map(r=>{const df=r.diffAP!==0n||r.diffN!==0n;
+    return `<div class="wcard"><div class="wh">${r.x.wallet}${df?' <span class="pill w">Revisar</span>':''}</div>`+kv([
+      ...order.filter(s=>r.pay[s]).map(s=>['AP 4.0 – pagado en '+s,nf(r.pay[s])]),
+      r.apDep||r.apCur?['AP 4.0 – NIMB depositados',n(r.apDep)]:null,r.apWd?['AP 4.0 – NIMB retirados',n(r.apWd)]:null,r.apDep||r.apCur?['AP 4.0 – NIMB en staking',n(r.apCur),1]:null,
+      r.bN.dep?['Black – NIMB depositados',n(r.bN.dep)]:null,r.bN.wd?['Black – NIMB retirados',n(r.bN.wd)]:null,r.bN.dep||r.bN.cur?['Black – NIMB en staking',n(r.bN.cur),1]:null,
+      r.bG.dep?['Black – GNIMB depositados',n(r.bG.dep)]:null,r.bG.wd?['Black – GNIMB retirados',n(r.bG.wd)]:null,r.bG.dep||r.bG.cur?['Black – GNIMB en staking',n(r.bG.cur),1]:null])+'</div>'}).join('');
+  document.getElementById('histResults').style.display='';
+}
+function histExport(){
+  const s=HX.sheets(HIST);const {R,order}=HX.rows(HIST);const t=HX.toNum;const S=f=>t(R.reduce((a,r)=>a+f(r),0n));
+  const payTot={};R.forEach(r=>{for(const [k,v] of Object.entries(r.pay))payTot[k]=(payTot[k]||0)+v});
+  const res=blockSheet('Historial de staking por wallet',[['Wallets',R.length],...order.filter(k=>payTot[k]).map(k=>['AP 4.0 – Pagado en '+k,Math.round(payTot[k]*100)/100]),{b:['AP 4.0 – NIMB EN STAKING',S(r=>r.apCur)]},{b:['Black platform – NIMB EN STAKING',S(r=>r.bN.cur)]},{b:['Black platform – GNIMB EN STAKING',S(r=>r.bG.cur)]}],
+    R.map(r=>({wallet:r.x.wallet,rows:histBlockRows(HIST,r,order)})));
+  s.list[0]={name:'Resumen por wallet',rows:res,widths:[64,22]};
+  const blob=makeXlsx(s.list);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Nimbus_historial_staking_${s.d}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+// ---------- Excel en bloques verticales: un resumen debajo del otro para TODAS las wallets ----------
+// Filas: {h:'texto'} = encabezado de wallet; {b:[...]} = fila en negrita; [...] = fila normal; [] = espacio
+function blockSheet(title,totals,blocks){
+  const rows=[{h:title}];totals.forEach(r=>rows.push(r));rows.push([]);
+  blocks.forEach(b=>{rows.push({h:b.wallet});b.rows.forEach(r=>rows.push(r));rows.push([]);});
+  return rows;
+}
+function histBlockRows(H,r,order){
+  const t=HX.toNum,x=r.x,out=[];const add=(l,v,bold)=>{if(v)out.push(bold?{b:[l,v]}:[l,v])};
+  order.forEach(s=>add('AP 4.0 – Pagado en '+s,r.pay[s]||0));
+  add('AP 4.0 – NIMB comprados → staking 90 días',t(x.buy.T90));add('AP 4.0 – NIMB comprados → staking 180 días',t(x.buy.T180));add('AP 4.0 – NIMB comprados → staking 1 año',t(x.buy.T365));
+  add('AP 4.0 – NIMB retirados',t(r.apWd));add('AP 4.0 – NIMB enviados al Restake',t(x.rsSent));add('AP 4.0 – NIMB depositados por Restake',t(x.rs+x.adjCorr2));
+  if(r.apDep||r.apCur)out.push({b:['AP 4.0 – NIMB EN STAKING',t(r.apCur)]});
+  add('Black platform – NIMB depositados',t(r.bN.dep));add('Black platform – NIMB retirados',t(r.bN.wd));
+  if(r.bN.dep||r.bN.cur)out.push({b:['Black platform – NIMB EN STAKING',t(r.bN.cur)]});
+  add('Black platform – GNIMB depositados',t(r.bG.dep));add('Black platform – GNIMB retirados',t(r.bG.wd));
+  if(r.bG.dep||r.bG.cur)out.push({b:['Black platform – GNIMB EN STAKING',t(r.bG.cur)]});
+  if(r.diffG)out.push(['   de ello: posiciones migradas o comprimidas (sin evento de depósito)',t(r.diffG)]);
+  return out;
+}
+
+// ---------- Guardar / cargar los datos del historial (para no volver a descargarlos) ----------
+function histSave(){
+  if(!HIST||!HIST.logs){setStatus('D','<span class="bad">Primero genera el historial.</span>');return}
+  const data=JSON.stringify({v:1,logs:HIST.logs.map(l=>[l.address,l.topics,l.data.slice(0,66),l.blockTimestamp,l.transactionHash,l.logIndex])});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='Nimbus_historial_datos.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+async function histLoad(f){
+  if(!f)return;busy(true);const prog=(d,t,msg)=>{setProg('D',d,t);setStatus('D',msg)};
+  try{setStatus('D','Cargando datos guardados…');const j=JSON.parse(await f.text());
+    const logs=j.logs.map(a=>({address:a[0],topics:a[1],data:a[2],blockTimestamp:a[3],transactionHash:a[4],logIndex:a[5]}));
+    const H=HX.build(logs);H.logs=logs;await HX.finish(H,prog);HIST=H;setProg('D',1,1);
+    setStatus('D',`<span class="ok">Datos cargados. ${Object.keys(H.W).length.toLocaleString('en-US')} wallets · ${H.moves.length.toLocaleString('en-US')} movimientos. Los saldos se leyeron de nuevo de la blockchain.</span>`);histRender();
+  }catch(e){setStatus('D','<span class="bad">No se pudo cargar el archivo: '+e.message+'</span>')}
+  busy(false);
 }
 </script>
 </body>
